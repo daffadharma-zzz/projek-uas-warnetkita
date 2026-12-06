@@ -41,6 +41,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/customer/transactions', [TransactionHistoryController::class, 'index'])
         ->name('customer.transactions.index');
 
+    Route::get('/customer/session-history', [SessionHistoryController::class, 'index'])
+        ->name('customer.session.history');
+
     Route::get('/customer/session', [PcSessionController::class, 'show'])
         ->name('customer.session.show');
 
