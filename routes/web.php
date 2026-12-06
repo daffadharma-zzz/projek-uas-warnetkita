@@ -48,9 +48,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/customer/session', [PcSessionController::class, 'show'])
         ->name('customer.session.show');
 
-    Route::get('/customer/session/status', [PcSessionController::class, 'status'])
-        ->name('customer.session.status');
-
     Route::post('/customer/session/pause', [PcSessionController::class, 'pause'])
         ->name('customer.session.pause');
     

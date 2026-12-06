@@ -9,6 +9,7 @@ use App\Models\PcSession;
 
 class DashboardController extends Controller
 {
+
     public function index()
     {
         $totalPc = Pc::count();

@@ -9,56 +9,21 @@ use App\Models\PcSession;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-    class PcSessionController extends Controller
-    {
+class PcSessionController extends Controller
+{
+
         public function show()
         {
-            $sesi = PcSession::with('pc')
-                ->where('user_id', Auth::id())
-                ->whereIn('status', ['active', 'paused'])
-                ->latest()
-                ->first();
-
-            if (!$sesi) {
-                return redirect()->route('customer.pcs.index')
-                    ->with('error', 'Kamu belum memiliki sesi penggunaan PC.');
-            }
-
-            $sisaWaktu = (int) $sesi->remaining_seconds;
-
-            if ($sesi->status === 'active' && $sesi->started_at) {
-                $waktuBerjalan = max(
-                    0,
-                    now()->timestamp - $sesi->started_at->timestamp
-                );
-
-                $sisaWaktu = max(
-                    0,
-                    $sisaWaktu - $waktuBerjalan
-                );
-            }
-
-            return view('customer.sessions.show', compact(
-                'sesi',
-                'sisaWaktu'
-            ));
-        }
-
-        public function status()
-        {
             $hasil = DB::transaction(function () {
-
-                $sesi = PcSession::where('user_id', Auth::id())
+                $sesi = PcSession::with('pc')
+                    ->where('user_id', Auth::id())
                     ->whereIn('status', ['active', 'paused'])
                     ->lockForUpdate()
                     ->latest()
                     ->first();
 
                 if (!$sesi) {
-                    return [
-                        'status' => 'none',
-                        'remaining_seconds' => 0,
-                    ];
+                    return null;
                 }
 
                 $sisaWaktu = (int) $sesi->remaining_seconds;
@@ -85,20 +50,28 @@ use Illuminate\Support\Facades\DB;
                             'status' => 'available',
                         ]);
 
-                        return [
-                            'status' => 'completed',
-                            'remaining_seconds' => 0,
-                        ];
+                        $sesi->refresh();
                     }
                 }
 
                 return [
-                    'status' => $sesi->status,
-                    'remaining_seconds' => $sisaWaktu,
+                    'sesi' => $sesi,
+                    'sisaWaktu' => $sisaWaktu,
                 ];
             });
 
-            return response()->json($hasil);
+            if (!$hasil) {
+                return redirect()->route('customer.pcs.index')
+                    ->with('error', 'Kamu belum memiliki sesi penggunaan PC.');
+            }
+
+            $sesi = $hasil['sesi'];
+            $sisaWaktu = $hasil['sisaWaktu'];
+
+            return view('customer.sessions.show', compact(
+                'sesi',
+                'sisaWaktu'
+            ));
         }
         public function pause()
         {
@@ -239,4 +212,4 @@ use Illuminate\Support\Facades\DB;
             return redirect()->route('customer.dashboard')
                 ->with('success', 'Sesi berhasil diakhiri. Sisa waktu telah dikembalikan ke saldo wallet.');
         }
-    }
+}

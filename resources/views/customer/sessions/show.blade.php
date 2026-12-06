@@ -32,7 +32,7 @@
                 </p>
 
                 <span id="statusSesi"
-                      class="badge {{ $sesi->status === 'active' ? 'bg-success' : 'bg-warning text-dark' }} mb-3">
+                    class="badge {{ $sesi->status === 'active' ? 'bg-success' : 'bg-warning text-dark' }} mb-3">
                     {{ $sesi->status === 'active' ? 'Sedang Digunakan' : 'Sesi Dijeda' }}
                 </span>
 
@@ -55,62 +55,65 @@
                 </p>
 
                 <div id="pesanSesi" class="alert alert-info mt-3">
-                    Timer diperbarui berdasarkan waktu server.
+                    @if ($sesi->status === 'paused')
+                        Sesi sedang dijeda. Waktu tidak berkurang.
+                    @else
+                        Timer berjalan berdasarkan waktu server.
+                    @endif
                 </div>
 
-       
+                @if ($sesi->status === 'active')
+                    <form action="{{ route('customer.session.pause') }}"
+                          method="POST"
+                          class="mt-3">
+                        @csrf
 
-        @if ($sesi->status === 'active')
-            <form action="{{ route('customer.session.pause') }}"
-                method="POST"
-                class="mt-3">
-                @csrf
+                        <button type="submit" class="btn btn-warning w-100">
+                            Jeda Sesi
+                        </button>
+                    </form>
 
-                <button type="submit" class="btn btn-warning w-100">
-                    Jeda Sesi
-                </button>
-            </form>
-        @elseif ($sesi->status === 'paused')
-            <form action="{{ route('customer.session.resume') }}"
-                method="POST"
-                class="mt-3">
-                @csrf
+                @elseif ($sesi->status === 'paused')
+                    <form action="{{ route('customer.session.resume') }}"
+                          method="POST"
+                          class="mt-3">
+                        @csrf
 
-                <button type="submit" class="btn btn-success w-100">
-                    Lanjutkan Sesi
-                </button>
-            </form>
-        @endif
+                        <button type="submit" class="btn btn-success w-100">
+                            Lanjutkan Sesi
+                        </button>
+                    </form>
+                @endif
 
-        @if (in_array($sesi->status, ['active', 'paused']))
-            <form action="{{ route('customer.session.end') }}"
-                method="POST"
-                onsubmit="return confirm('Yakin ingin mengakhiri sesi? Sisa waktu akan dikembalikan ke saldo wallet.')">
+                @if (in_array($sesi->status, ['active', 'paused']))
+                    <form action="{{ route('customer.session.end') }}"
+                          method="POST"
+                          onsubmit="return confirm('Yakin ingin mengakhiri sesi? Sisa waktu akan dikembalikan ke saldo wallet.')">
+                        @csrf
 
-                @csrf
+                        <button type="submit" class="btn btn-danger mt-3">
+                            Akhiri Sesi
+                        </button>
+                    </form>
+                @endif
 
-                <button type="submit" class="btn btn-danger mt-3">
-                    Akhiri Sesi
-                </button>
-
-            </form>
-        @endif
-
-        <a href="{{ route('customer.dashboard') }}"
-        class="btn btn-secondary mt-2">
-            Kembali ke Dashboard
-        </a>
+                <a href="{{ route('customer.dashboard') }}"
+                   class="btn btn-secondary mt-2">
+                    Kembali ke Dashboard
+                </a>
 
             </div>
         </div>
 
     </div>
 
- 
     <script>
-        const statusUrl = @json(route('customer.session.status'));
+        let sisaWaktu = {{ (int) $sisaWaktu }};
+        const statusSesi = "{{ $sesi->status }}";
 
-        let intervalTimer = null;
+        const timerElement = document.getElementById('timer');
+        const statusElement = document.getElementById('statusSesi');
+        const pesanElement = document.getElementById('pesanSesi');
 
         function formatWaktu(totalDetik) {
             const jam = Math.floor(totalDetik / 3600);
@@ -118,74 +121,36 @@
             const detik = totalDetik % 60;
 
             return String(jam).padStart(2, '0') + ':' +
-                String(menit).padStart(2, '0') + ':' +
-                String(detik).padStart(2, '0');
+                   String(menit).padStart(2, '0') + ':' +
+                   String(detik).padStart(2, '0');
         }
 
-        async function perbaruiTimer() {
-            try {
-                const response = await fetch(statusUrl, {
-                    headers: {
-                        'Accept': 'application/json'
-                    },
-                    cache: 'no-store'
-                });
+        function perbaruiTimer() {
+            timerElement.textContent = formatWaktu(sisaWaktu);
 
-                if (!response.ok) {
-                    throw new Error('Gagal mengambil data timer.');
-                }
+            if (sisaWaktu <= 0) {
+                timerElement.textContent = '00:00:00';
+                statusElement.textContent = 'Memproses Sesi Selesai';
+                statusElement.className = 'badge bg-secondary mb-3';
 
-                const data = await response.json();
+                pesanElement.textContent =
+                    'Waktu habis. Sistem sedang memperbarui status sesi.';
 
-                document.getElementById('timer').textContent =
-                    formatWaktu(data.remaining_seconds);
+                setTimeout(function () {
+                    window.location.reload();
+                }, 1000);
 
-                const statusElement = document.getElementById('statusSesi');
-                const pesanElement = document.getElementById('pesanSesi');
+                return;
+            }
 
-                if (data.status === 'completed') {
-                    statusElement.textContent = 'Sesi Selesai';
-                    statusElement.className = 'badge bg-secondary mb-3';
-
-                    pesanElement.textContent =
-                        'Waktu penggunaan telah habis. PC sekarang tersedia kembali.';
-
-                    if (intervalTimer !== null) {
-                        clearInterval(intervalTimer);
-                    }
-
-                } else if (data.status === 'paused') {
-                    statusElement.textContent = 'Sesi Dijeda';
-                    statusElement.className = 'badge bg-warning text-dark mb-3';
-
-                    pesanElement.textContent =
-                        'Sesi sedang dijeda. Waktu tidak berkurang.';
-
-                } else if (data.status === 'active') {
-                    statusElement.textContent = 'Sedang Digunakan';
-                    statusElement.className = 'badge bg-success mb-3';
-
-                    pesanElement.textContent =
-                        'Timer diperbarui berdasarkan waktu server.';
-
-                } else {
-                    pesanElement.textContent =
-                        'Tidak ada sesi penggunaan aktif.';
-
-                    if (intervalTimer !== null) {
-                        clearInterval(intervalTimer);
-                    }
-                }
-
-            } catch (error) {
-                document.getElementById('pesanSesi').textContent =
-                    'Tidak dapat memperbarui timer. Periksa koneksi.';
+            if (statusSesi === 'active') {
+                sisaWaktu--;
             }
         }
 
         perbaruiTimer();
 
-        intervalTimer = setInterval(perbaruiTimer, 1000);
+        setInterval(perbaruiTimer, 1000);
     </script>
 
 </body>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - Warnet Kita</title>
-
+    <meta http-equiv="refresh" content="5">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
@@ -85,72 +85,53 @@
                             </tr>
                         </thead>
 
-                        <tbody>
-                            @forelse ($sesiBerjalan as $index => $sesi)
+                       
+                <tbody>
+                    @forelse ($sesiBerjalan as $index => $sesi)
+                        @php
+                            $sisaWaktu = (int) $sesi->remaining_seconds;
 
-                                @php
-                                    $sisaWaktu = (int) $sesi->remaining_seconds;
+                            if ($sesi->status === 'active' && $sesi->started_at) {
+                                $waktuBerjalan = max(
+                                    0,
+                                    now()->timestamp - $sesi->started_at->timestamp
+                                );
 
-                                    if ($sesi->status === 'active' && $sesi->started_at) {
-                                        $waktuBerjalan = max(
-                                            0,
-                                            now()->timestamp - $sesi->started_at->timestamp
-                                        );
+                                $sisaWaktu = max(0, $sisaWaktu - $waktuBerjalan);
+                            }
+                        @endphp
 
-                                        $sisaWaktu = max(
-                                            0,
-                                            $sisaWaktu - $waktuBerjalan
-                                        );
-                                    }
-                                @endphp
-
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-
-                                    <td>
-                                        {{ $sesi->user->name ?? 'Customer tidak tersedia' }}
-                                    </td>
-
-                                    <td>
-                                        {{ $sesi->pc->name ?? 'PC tidak tersedia' }}
-                                    </td>
-
-                                    <td>
-                                        {{ $sesi->started_at
-                                            ? $sesi->started_at->format('d-m-Y H:i:s')
-                                            : '-' }}
-                                    </td>
-
-                                    <td>
-                                        {{ floor($sisaWaktu / 3600) }} jam
-                                        {{ floor(($sisaWaktu % 3600) / 60) }} menit
-                                        {{ $sisaWaktu % 60 }} detik
-                                    </td>
-
-                                    <td>
-                                        @if ($sesi->status === 'active')
-                                            <span class="badge bg-success">
-                                                Sedang Digunakan
-                                            </span>
-                                        @else
-                                            <span class="badge bg-warning text-dark">
-                                                Dijeda
-                                            </span>
-                                        @endif
-                                    </td>
-                                </tr>
-
-                            @empty
-
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted">
-                                        Belum ada customer yang menggunakan PC.
-                                    </td>
-                                </tr>
-
-                            @endforelse
-                        </tbody>
-
+                        <tr>
+                            <td>{{ $index + 1 }}</td>
+                            <td>{{ $sesi->user->name ?? '-' }}</td>
+                            <td>{{ $sesi->pc->name ?? '-' }}</td>
+                            <td>
+                                {{ $sesi->started_at
+                                    ? $sesi->started_at->format('d-m-Y H:i:s')
+                                    : '-' }}
+                            </td>
+                            <td>
+                                {{ floor($sisaWaktu / 3600) }} jam
+                                {{ floor(($sisaWaktu % 3600) / 60) }} menit
+                                {{ $sisaWaktu % 60 }} detik
+                            </td>
+                            <td>
+                                @if ($sesi->status === 'active')
+                                    <span class="badge bg-success">Sedang Digunakan</span>
+                                @else
+                                    <span class="badge bg-warning text-dark">Dijeda</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                Belum ada customer yang menggunakan PC.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+                        
                     </table>
                 </div>
 
@@ -192,6 +173,5 @@
         </div>
 
     </div>
-
 </body>
 </html>
