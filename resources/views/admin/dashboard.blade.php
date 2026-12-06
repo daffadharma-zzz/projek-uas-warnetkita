@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -36,7 +35,7 @@
                     <div class="card-body">
                         <h6 class="text-muted">Total PC</h6>
                         <h2>{{ $totalPc }}</h2>
-                        <p class="mb-0">Komputer tersedia dalam sistem</p>
+                        <p class="mb-0">Komputer dalam sistem</p>
                     </div>
                 </div>
             </div>
@@ -63,39 +62,132 @@
 
         </div>
 
+        <!-- Monitoring Sesi Customer -->
         <div class="card shadow-sm mt-4">
             <div class="card-body">
-                <h5>Menu Administrator</h5>
 
+                <h5>Monitoring Penggunaan PC</h5>
+                <p class="text-muted">
+                    Daftar customer yang sedang menggunakan atau menjeda sesi PC.
+                </p>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>No</th>
+                                <th>Customer</th>
+                                <th>PC</th>
+                                <th>Waktu Mulai Terakhir</th>
+                                <th>Sisa Waktu</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @forelse ($sesiBerjalan as $index => $sesi)
+
+                                @php
+                                    $sisaWaktu = (int) $sesi->remaining_seconds;
+
+                                    if ($sesi->status === 'active' && $sesi->started_at) {
+                                        $waktuBerjalan = max(
+                                            0,
+                                            now()->timestamp - $sesi->started_at->timestamp
+                                        );
+
+                                        $sisaWaktu = max(
+                                            0,
+                                            $sisaWaktu - $waktuBerjalan
+                                        );
+                                    }
+                                @endphp
+
+                                <tr>
+                                    <td>{{ $index + 1 }}</td>
+
+                                    <td>
+                                        {{ $sesi->user->name ?? 'Customer tidak tersedia' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $sesi->pc->name ?? 'PC tidak tersedia' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $sesi->started_at
+                                            ? $sesi->started_at->format('d-m-Y H:i:s')
+                                            : '-' }}
+                                    </td>
+
+                                    <td>
+                                        {{ floor($sisaWaktu / 3600) }} jam
+                                        {{ floor(($sisaWaktu % 3600) / 60) }} menit
+                                        {{ $sisaWaktu % 60 }} detik
+                                    </td>
+
+                                    <td>
+                                        @if ($sesi->status === 'active')
+                                            <span class="badge bg-success">
+                                                Sedang Digunakan
+                                            </span>
+                                        @else
+                                            <span class="badge bg-warning text-dark">
+                                                Dijeda
+                                            </span>
+                                        @endif
+                                    </td>
+                                </tr>
+
+                            @empty
+
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">
+                                        Belum ada customer yang menggunakan PC.
+                                    </td>
+                                </tr>
+
+                            @endforelse
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Menu Administrator -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+
+                <h5>Menu Administrator</h5>
                 <p>Pengelolaan sistem Warnet Kita.</p>
 
                 <div class="d-flex flex-wrap gap-2">
 
-        <a href="{{ route('admin.pcs.index') }}" class="btn btn-primary">
-            Manajemen PC
-        </a>
+                    <a href="{{ route('admin.pcs.index') }}" class="btn btn-primary">
+                        Manajemen PC
+                    </a>
 
-        <button class="btn btn-secondary" disabled>
-            Monitoring penggunaan PC
-        </button>
+                    <button class="btn btn-secondary" disabled>
+                        Manajemen customer
+                    </button>
 
-        <button class="btn btn-secondary" disabled>
-            Manajemen customer
-        </button>
+                    <button class="btn btn-secondary" disabled>
+                        Manajemen saldo waktu
+                    </button>
 
-        <button class="btn btn-secondary" disabled>
-            Manajemen saldo waktu
-        </button>
+                    <button class="btn btn-secondary" disabled>
+                        Riwayat transaksi
+                    </button>
 
-        <button class="btn btn-secondary" disabled>
-            Riwayat transaksi
-        </button>
+                    <button class="btn btn-secondary" disabled>
+                        Riwayat sesi penggunaan
+                    </button>
 
-        <button class="btn btn-secondary" disabled>
-            Riwayat sesi penggunaan
-        </button>
+                </div>
 
-    </div>
             </div>
         </div>
 
