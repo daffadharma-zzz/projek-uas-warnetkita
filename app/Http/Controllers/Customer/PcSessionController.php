@@ -1,13 +1,13 @@
-    <?php
+<?php
 
-    namespace App\Http\Controllers\Customer;
+namespace App\Http\Controllers\Customer;
 
-    use App\Models\TimeWallet;
-    use Illuminate\Validation\ValidationException;
-    use App\Http\Controllers\Controller;
-    use App\Models\PcSession;
-    use Illuminate\Support\Facades\Auth;
-    use Illuminate\Support\Facades\DB;
+use App\Models\TimeWallet;
+use Illuminate\Validation\ValidationException;
+use App\Http\Controllers\Controller;
+use App\Models\PcSession;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
     class PcSessionController extends Controller
     {

@@ -113,6 +113,11 @@
                         Pilih PC
                     </a>
 
+                    <a href="{{ route('customer.transactions.index') }}" 
+                        class="btn btn-dark">
+                        Riwayat Transaksi
+                    </a>
+
                 </div>
 
                 <small class="text-muted d-block mt-2">

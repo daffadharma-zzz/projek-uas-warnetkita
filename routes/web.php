@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Customer\TransactionHistoryController;
 use App\Http\Controllers\Customer\PcSessionController;
 use App\Http\Controllers\Customer\PcSelectionController;
 use App\Http\Controllers\Customer\TopUpController;
@@ -36,6 +37,9 @@ Route::middleware('auth')->group(function () {
 
         return app(PcController::class)->edit($id);
     })->name('admin.pcs.edit');
+
+    Route::get('/customer/transactions', [TransactionHistoryController::class, 'index'])
+        ->name('customer.transactions.index');
 
     Route::get('/customer/session', [PcSessionController::class, 'show'])
         ->name('customer.session.show');
