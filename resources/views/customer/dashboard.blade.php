@@ -118,6 +118,11 @@
                         Riwayat Transaksi
                     </a>
 
+                    <a href="{{ route('customer.session.history') }}" 
+                        class="btn btn-secondary">
+                        Riwayat Penggunaan PC
+                    </a>
+
                 </div>
 
                 <small class="text-muted d-block mt-2">

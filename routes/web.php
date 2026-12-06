@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Customer\SessionHistoryController;
 use App\Http\Controllers\Customer\TransactionHistoryController;
 use App\Http\Controllers\Customer\PcSessionController;
 use App\Http\Controllers\Customer\PcSelectionController;
