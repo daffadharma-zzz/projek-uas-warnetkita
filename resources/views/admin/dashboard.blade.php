@@ -151,13 +151,9 @@
                         Manajemen PC
                     </a>
 
-                    <button class="btn btn-secondary" disabled>
-                        Manajemen saldo waktu
-                    </button>
-
-                    <button class="btn btn-secondary" disabled>
-                        Riwayat transaksi
-                    </button>
+                    <a href="{{ route('admin.transactions.index') }}" class="btn btn-primary">
+                        Riwayat Transaksi
+                    </a>
 
                     <button class="btn btn-secondary" disabled>
                         Riwayat sesi penggunaan

@@ -1,7 +1,9 @@
 <?php
 
-use App\Http\Controllers\Customer\SessionHistoryController;
-use App\Http\Controllers\Customer\TransactionHistoryController;
+use App\Http\Controllers\Admin\SessionHistoryController;
+use App\Http\Controllers\Admin\TransactionHistoryController;
+use App\Http\Controllers\Customer\SessionHistoryController as CustomerSessionHistoryController;
+use App\Http\Controllers\Customer\TransactionHistoryController as CustomerTransactionHistoryController;
 use App\Http\Controllers\Customer\PcSessionController;
 use App\Http\Controllers\Customer\PcSelectionController;
 use App\Http\Controllers\Customer\TopUpController;
@@ -30,7 +32,14 @@ Route::post('/register', [AuthController::class, 'register'])
 
 Route::middleware('auth')->group(function () {
 
-    
+    Route::get('/admin/sessions', function () {
+    if (auth()->user()->role !== 'admin') {
+        abort(403);
+    }
+
+        return app(SessionHistoryController::class)->index();
+    })->name('admin.sessions.history');    
+
     Route::get('/admin/pcs/{id}/edit', function ($id) {
         if (auth()->user()->role !== 'admin') {
             abort(403);
@@ -38,6 +47,14 @@ Route::middleware('auth')->group(function () {
 
         return app(PcController::class)->edit($id);
     })->name('admin.pcs.edit');
+
+    Route::get('/admin/transactions', function () {
+        if (auth()->user()->role !== 'admin') {
+            abort(403);
+        }
+
+        return app(TransactionHistoryController::class)->index();
+    })->name('admin.transactions.index');
 
     Route::get('/customer/transactions', [TransactionHistoryController::class, 'index'])
         ->name('customer.transactions.index');
