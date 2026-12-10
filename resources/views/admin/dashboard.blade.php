@@ -155,10 +155,9 @@
                         Riwayat Transaksi
                     </a>
 
-                    <button class="btn btn-secondary" disabled>
-                        Riwayat sesi penggunaan
-                    </button>
-
+                    <a href="{{ route('admin.sessions.history') }}" class="btn btn-primary">
+                        Riwayat Sesi Penggunaan
+                    </a>
                 </div>
 
             </div>
