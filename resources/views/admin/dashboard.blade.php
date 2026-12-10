@@ -152,10 +152,6 @@
                     </a>
 
                     <button class="btn btn-secondary" disabled>
-                        Manajemen customer
-                    </button>
-
-                    <button class="btn btn-secondary" disabled>
                         Manajemen saldo waktu
                     </button>
 
