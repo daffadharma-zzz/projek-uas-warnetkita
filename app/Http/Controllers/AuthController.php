@@ -72,7 +72,8 @@ class AuthController extends Controller
     }
 
 
-    public function logout()
+
+    public function logout(Request $request)
     {
         DB::transaction(function () {
 
@@ -115,10 +116,11 @@ class AuthController extends Controller
 
         Auth::logout();
 
-        request()->session()->invalidate();
-        request()->session()->regenerateToken();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect()->route('login')
             ->with('success', 'Kamu berhasil logout.');
     }
+
 }

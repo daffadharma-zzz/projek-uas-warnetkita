@@ -29,18 +29,10 @@ class PcSelectionController extends Controller
         ));
     }
 
+
     public function store($id)
     {
         DB::transaction(function () use ($id) {
-
-            $pc = Pc::where('status', 'available')
-                ->lockForUpdate()
-                ->findOrFail($id);
-
-            $wallet = Auth::user()
-                ->timeWallet()
-                ->lockForUpdate()
-                ->firstOrFail();
 
             $sesiLama = PcSession::where('user_id', Auth::id())
                 ->whereIn('status', ['active', 'paused'])
@@ -53,16 +45,25 @@ class PcSelectionController extends Controller
                 ]);
             }
 
+            $wallet = Auth::user()
+                ->timeWallet()
+                ->lockForUpdate()
+                ->firstOrFail();
+
             if ($wallet->balance_seconds <= 0) {
                 throw ValidationException::withMessages([
                     'pc' => 'Saldo waktu kamu kosong. Silakan Top Up terlebih dahulu.'
                 ]);
             }
 
+            $pc = Pc::where('status', 'available')
+                ->lockForUpdate()
+                ->findOrFail($id);
+
             $sisaWaktu = $wallet->balance_seconds;
 
             $wallet->update([
-                'balance_seconds' => 0
+                'balance_seconds' => 0,
             ]);
 
             PcSession::create([
@@ -76,11 +77,12 @@ class PcSelectionController extends Controller
             ]);
 
             $pc->update([
-                'status' => 'in_use'
+                'status' => 'in_use',
             ]);
         });
 
         return redirect()->route('customer.session.show')
             ->with('success', 'Sesi berhasil dimulai. Selamat menggunakan PC!');
     }
+
 }
