@@ -1,28 +1,72 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit PC - Warnet Kita</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        @media (max-width: 576px) {
+            .card-body {
+                padding: 20px;
+            }
+        }
+    </style>
 </head>
-<body class="bg-light">
 
-    <nav class="navbar navbar-dark bg-dark px-4">
-        <span class="navbar-brand">WARNET KITA | ADMIN</span>
+<body>
 
-        <a href="{{ route('admin.pcs.index') }}" class="btn btn-secondary btn-sm">
+    <nav class="navbar navbar-dark px-4 py-3">
+        <span class="navbar-brand fw-bold">WARNET KITA | ADMIN</span>
+
+        <a href="{{ route('admin.pcs.index') }}" class="btn btn-outline-light btn-sm">
             Kembali
         </a>
     </nav>
 
     <div class="container py-4">
 
-        <div class="card shadow-sm">
+        <div class="card">
             <div class="card-body">
 
-                <h3 class="mb-4">Edit Data PC</h3>
+                <h3 class="fw-bold mb-4">Edit Data PC</h3>
 
                 @if ($errors->any())
                     <div class="alert alert-danger">
@@ -39,7 +83,7 @@
                     @method('PUT')
 
                     <div class="mb-3">
-                        <label class="form-label">Nomor PC</label>
+                        <label class="form-label fw-semibold">Nomor PC</label>
                         <input
                             type="text"
                             name="pc_number"
@@ -50,7 +94,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Nama PC</label>
+                        <label class="form-label fw-semibold">Nama PC</label>
                         <input
                             type="text"
                             name="name"
@@ -61,7 +105,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Status PC</label>
+                        <label class="form-label fw-semibold">Status PC</label>
                         <select name="status" class="form-select" required>
                             <option value="available" {{ old('status', $pc->status) == 'available' ? 'selected' : '' }}>
                                 Tersedia
@@ -81,8 +125,8 @@
                         </select>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Deskripsi</label>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Deskripsi</label>
                         <textarea
                             name="description"
                             class="form-control"
@@ -90,11 +134,11 @@
                         >{{ old('description', $pc->description) }}</textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary px-4">
                         Simpan Perubahan
                     </button>
 
-                    <a href="{{ route('admin.pcs.index') }}" class="btn btn-secondary">
+                    <a href="{{ route('admin.pcs.index') }}" class="btn btn-secondary px-4">
                         Batal
                     </a>
 

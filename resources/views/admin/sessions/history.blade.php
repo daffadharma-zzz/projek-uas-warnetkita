@@ -5,32 +5,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Riwayat Sesi - Warnet Kita</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
 
-    <nav class="navbar navbar-dark bg-dark">
-        <div class="container">
-            <span class="navbar-brand">Warnet Kita - Admin</span>
-        </div>
+        .navbar {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .table thead th {
+            background: #1e3a8a;
+            color: white;
+            white-space: nowrap;
+            padding: 12px;
+        }
+
+        .table tbody td {
+            padding: 12px;
+        }
+
+        @media (max-width: 576px) {
+            .card-body {
+                padding: 15px;
+            }
+
+            .page-title {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark px-4 py-3">
+        <span class="navbar-brand fw-bold">WARNET KITA | ADMIN</span>
+
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-light btn-sm">
+            Kembali ke Dashboard
+        </a>
     </nav>
 
     <div class="container py-4">
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3>Riwayat Sesi Penggunaan</h3>
-
-            <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">
-                Kembali
-            </a>
+        <div class="mb-4">
+            <h3 class="fw-bold mb-0 page-title">Riwayat Sesi Penggunaan</h3>
         </div>
 
-        <div class="card shadow-sm">
+        <div class="card">
             <div class="card-body">
 
                 <div class="table-responsive">
                     <table class="table table-bordered table-striped align-middle">
 
-                        <thead class="table-dark">
+                        <thead>
                             <tr>
                                 <th>No</th>
                                 <th>Customer</th>
@@ -68,7 +108,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center">
+                                    <td colspan="6" class="text-center py-4">
                                         Belum ada riwayat sesi.
                                     </td>
                                 </tr>
