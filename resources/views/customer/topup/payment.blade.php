@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pembayaran QRIS - Warnet Kita</title>
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
@@ -130,7 +129,7 @@
                             <h3 class="payment-title">Pembayaran QRIS</h3>
 
                             <p class="text-muted mb-0">
-                                Simulasi pembayaran untuk tugas Warnet Kita.
+                                Simulasi pembayaran Warnet Kita.
                             </p>
                         </div>
 

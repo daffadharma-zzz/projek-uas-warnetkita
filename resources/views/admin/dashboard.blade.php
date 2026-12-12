@@ -128,7 +128,6 @@
             Selamat datang, {{ auth()->user()->name }}
         </p>
 
-        <!-- Statistik -->
         <div class="row g-3 mt-3">
 
             <div class="col-md-4">
@@ -181,7 +180,6 @@
 
         </div>
 
-        <!-- Monitoring Sesi Customer -->
         <div class="card content-card mt-4">
             <div class="card-body p-4">
 
@@ -273,7 +271,6 @@
             </div>
         </div>
 
-        <!-- Menu Administrator -->
         <div class="card content-card mt-4">
             <div class="card-body p-4">
 

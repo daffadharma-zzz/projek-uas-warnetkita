@@ -108,7 +108,6 @@
 
 <body>
 
-    <!-- Navbar -->
     <nav class="navbar navbar-dark">
         <div class="container-fluid px-0">
             <span class="navbar-brand">
@@ -122,7 +121,6 @@
         </div>
     </nav>
 
-    <!-- Form Top Up -->
     <div class="container py-5">
 
         <div class="row justify-content-center">
